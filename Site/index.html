@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<!--
+  MVP — Modelo de Página Web
+  Arquivos: index.html | style.css | script.js
+  Estrutura: header(carrossel+nav) > div.container(article+aside) > footer
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minha Página</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ══ HEADER: carrossel de imagens + nav flutuante ══ -->
+  <header id="topo">
+
+    <!-- nav flutua sobre o carrossel; JS adiciona .solido ao rolar -->
+    <nav id="nav">
+      <div class="logo">&lt;MeuSite/&gt;</div>
+      <ul>
+        <li><a href="#sobre">Sobre</a></li>
+        <li><a href="#projetos">Projetos</a></li>
+        <li><a href="#contato">Contato</a></li>
+      </ul>
+      <button id="btnMenu">☰</button>
+    </nav>
+
+    <!-- cada .slide tem imagem local ou URL externa (veja style.css) -->
+    <div id="carrossel">
+      <div class="slide ativo" id="s1">
+        <div class="overlay"></div>
+        <div class="legenda">
+          <h1>Bem-vindo ao <span>MeuSite</span></h1>
+          <p>HTML · CSS · JavaScript na prática.</p>
+          <a href="#sobre" class="btn">Conheça o projeto</a>
+        </div>
+      </div>
+
+      <div class="slide" id="s2">
+        <div class="overlay"></div>
+        <div class="legenda">
+          <h1>Código <span>moderno</span></h1>
+          <p>Estrutura semântica e layout responsivo.</p>
+          <a href="#projetos" class="btn">Ver projetos</a>
+        </div>
+      </div>
+<!-- Este modelo serve para o proximo slide s3. -->
+ 
+<!-- fim #carrossel -->
+
+    <!-- controles do carrossel -->
+    <button class="seta" id="prev">&#8592;</button>
+    <button class="seta" id="next">&#8594;</button>
+    <div id="dots">
+      <span class="dot ativo" data-i="0"></span>
+      <span class="dot" data-i="1"></span>
+      <span class="dot" data-i="2"></span>
+    </div>
+
+  </header><!-- fim #topo -->
+
+
+  <!-- ══ CONTAINER: article(~70%) + aside(~30%) lado a lado ══ -->
+  <div class="container">
+
+    <article>
+
+      <section id="sobre">
+        <h2>Sobre mim</h2>
+        <p>Estudante aprendendo <strong>HTML</strong>, <strong>CSS</strong>
+           e <strong>JavaScript</strong> para criar páginas modernas.</p>
+      </section>
+
+      <section id="projetos">
+        <h2>Projetos</h2>
+        <!-- Para adicionar card: copie um <div class="card"> -->
+        <div class="cards">
+          <div class="card"><span>🌐</span><h3>Projeto 1</h3><p>HTML e CSS básico.</p></div>
+          <div class="card"><span>⚡</span><h3>Projeto 2</h3><p>Interatividade com JS.</p></div>
+          <div class="card"><span>📱</span><h3>Projeto 3</h3><p>Layout responsivo.</p></div>
+        </div>
+      </section>
+
+    </article>
+
+    <aside>
+      <div class="bloco">
+        <h3>Habilidades</h3>
+        <ul>
+          <li>HTML5</li><li>CSS3</li>
+          <li>JavaScript</li><li>Git</li>
+        </ul>
+      </div>
+      <div class="bloco">
+        <h3>Visitas</h3>
+        <p id="contador" class="num">0</p>
+        <small>visitantes hoje</small>
+      </div>
+    </aside>
+
+  </div><!-- fim .container -->
+
+
+  <!-- ══ CONTATO: fora do container = largura total ══ -->
+  <section id="contato">
+    <h2>Contato</h2>
+    <form id="form">
+      <input type="text"   id="nome"     placeholder="Seu nome"    required>
+      <input type="email"  id="email"    placeholder="Seu e-mail"  required>
+      <textarea            id="msg"      placeholder="Mensagem..." rows="4" required></textarea>
+      <button type="submit" class="btn">Enviar</button>
+    </form>
+    <p id="resposta"></p>
+  </section>
+
+
+  <!-- ══ FOOTER: rodapé, fora do container ══ -->
+  <footer>
+    <p>© <span id="ano"></span> MeuSite — HTML · CSS · JavaScript</p>
+  </footer>
+
+  <!-- JS sempre no fim do body -->
+  <script src="script.js"></script>
+
+</body>
+</html>
