@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulado — Programação Web Front-End</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f4f5f7;color:#1a1a1a;padding:1.5rem;line-height:1.6}
+.sim-header{text-align:center;padding:1.5rem 1.5rem 1.2rem;background:#fff;border-radius:12px;border:1px solid #e0e0e0;margin-bottom:1.25rem}
+.sim-header h1{font-size:21px;font-weight:700;color:#1a1a1a}
+.sim-header p{font-size:13px;color:#777;margin-top:5px}
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1rem}
+.stat-card{background:#fff;border-radius:8px;padding:.7rem;text-align:center;border:1px solid #e0e0e0}
+.stat-card .val{font-size:21px;font-weight:700;color:#1a1a1a}
+.stat-card .lbl{font-size:11px;color:#888;margin-top:2px}
+.progress-wrap{margin-bottom:1.25rem}
+.progress-bar-bg{height:8px;background:#e8eaed;border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:#1D9E75;border-radius:4px;transition:width .4s;width:0%}
+.progress-label{font-size:12px;color:#888;margin-top:4px;text-align:right}
+.section-title{font-size:13px;font-weight:700;color:#444;margin:1.4rem 0 .6rem;display:flex;align-items:center;gap:8px}
+.badge{font-size:11px;font-weight:700;padding:3px 11px;border-radius:20px}
+.s-env{background:#EAF3DE;color:#3B6D11}
+.s-html{background:#E6F1FB;color:#185FA5}
+.s-css{background:#EEEDFE;color:#534AB7}
+.s-git{background:#FAEEDA;color:#854F0B}
+.question-card{background:#fff;border-radius:12px;border:1px solid #e0e0e0;padding:1.15rem;margin-bottom:.85rem;transition:border-color .2s}
+.question-card.answered{border-color:#c3d9f5}
+.question-card.revealed.correct-chosen{border-color:#1D9E75}
+.question-card.revealed.wrong-chosen{border-color:#A32D2D}
+.q-header{display:flex;align-items:flex-start;gap:11px;margin-bottom:.85rem}
+.q-num{min-width:30px;height:30px;border-radius:50%;background:#f0f2f5;border:1px solid #e0e0e0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#555;flex-shrink:0;transition:background .2s,color .2s,border-color .2s}
+.question-card.answered .q-num{background:#E6F1FB;color:#185FA5;border-color:#a8cce8}
+.question-card.revealed.correct-chosen .q-num{background:#E1F5EE;color:#0F6E56;border-color:#7ecbb5}
+.question-card.revealed.wrong-chosen .q-num{background:#FCEBEB;color:#A32D2D;border-color:#e8aaaa}
+.q-text{font-size:14.5px;color:#1a1a1a;flex:1;white-space:pre-wrap;font-weight:600;line-height:1.5}
+.illus{background:#f4f6fa;border-radius:7px;padding:.65rem .9rem;margin-bottom:.8rem;border-left:3px solid #378ADD;font-family:monospace;font-size:12.5px;color:#1a1a2e;white-space:pre;overflow-x:auto}
+.options{display:flex;flex-direction:column;gap:5px}
+.opt{display:flex;align-items:flex-start;gap:9px;padding:.55rem .85rem;border-radius:7px;border:1px solid #e0e0e0;cursor:pointer;background:#fff;text-align:left;width:100%;transition:background .12s,border-color .12s}
+.opt:hover:not(:disabled){background:#f7f8fa;border-color:#bbb}
+.opt:disabled{cursor:default}
+.opt.selected{border-color:#378ADD;background:#E6F1FB}
+.opt.reveal-correct{border-color:#1D9E75 !important;background:#E1F5EE !important}
+.opt.reveal-wrong{border-color:#A32D2D !important;background:#FCEBEB !important}
+.opt-letter{min-width:21px;height:21px;border-radius:50%;background:#f0f2f5;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#666;flex-shrink:0;margin-top:1px;transition:background .12s,color .12s}
+.opt.selected .opt-letter{background:#378ADD;color:#fff;border-color:#378ADD}
+.opt.reveal-correct .opt-letter{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.opt.reveal-wrong .opt-letter{background:#A32D2D;color:#fff;border-color:#A32D2D}
+.opt-text{font-size:13.5px;color:#1a1a1a;flex:1}
+.comment-area{margin-top:.7rem}
+.comment-area label{font-size:11.5px;color:#999;display:block;margin-bottom:3px}
+.comment-area textarea{width:100%;border:1px solid #e8eaed;border-radius:7px;padding:.45rem .7rem;font-size:12.5px;font-family:system-ui,sans-serif;color:#1a1a1a;background:#fafafa;resize:vertical;min-height:52px;outline:none;transition:border-color .15s}
+.comment-area textarea:focus{border-color:#378ADD}
+.feedback{display:none;margin-top:.7rem;padding:.6rem .85rem;border-radius:7px;font-size:13px;line-height:1.55}
+.feedback.show{display:block}
+.feedback.ok{background:#E1F5EE;color:#085041;border-left:3px solid #1D9E75}
+.feedback.err{background:#FCEBEB;color:#791F1F;border-left:3px solid #A32D2D}
+
+/* ── Botão Ver Respostas ── */
+.actions{display:flex;gap:8px;margin-top:1.5rem;flex-wrap:wrap;align-items:center}
+.btn-reveal{padding:.7rem 1.6rem;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;border:none;font-family:system-ui,sans-serif;transition:background .15s,transform .1s,box-shadow .15s}
+.btn-reveal.locked{background:#d0d0d0;color:#888;cursor:not-allowed}
+.btn-reveal.unlocked{background:#185FA5;color:#fff;box-shadow:0 2px 8px rgba(24,95,165,.25)}
+.btn-reveal.unlocked:hover{background:#0C447C;transform:translateY(-1px);box-shadow:0 4px 12px rgba(24,95,165,.3)}
+.btn-secondary{padding:.7rem 1.3rem;border-radius:8px;font-size:13px;cursor:pointer;background:#fff;color:#444;border:1px solid #ccc;font-family:system-ui,sans-serif}
+.btn-secondary:hover{background:#f4f5f7}
+.lock-hint{font-size:12px;color:#e0a000;display:flex;align-items:center;gap:5px;margin-left:4px}
+.lock-hint.hidden{display:none}
+
+/* ── Painel de resultado ── */
+.result-panel{display:none;background:#fff;border-radius:12px;padding:1.5rem;text-align:center;margin-top:1.5rem;border:1px solid #e0e0e0}
+.result-panel h2{font-size:18px;font-weight:700;margin-bottom:.6rem}
+.score-big{font-size:52px;font-weight:800;color:#185FA5;line-height:1}
+.score-sub{font-size:13px;color:#888;margin-top:3px}
+.score-msg{margin-top:.65rem;font-size:13.5px;color:#555}
+.sep{height:1px;background:#e8eaed;margin:1.1rem 0}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.r-badge{background:#f7f8fa;border-radius:8px;padding:.6rem .75rem;border:1px solid #e0e0e0;text-align:left}
+.r-badge .rv{font-size:18px;font-weight:700;color:#185FA5}
+.r-badge .rl{font-size:11px;color:#888;margin-top:2px}
+
+@media(max-width:500px){
+  .stats-bar{grid-template-columns:repeat(2,1fr)}
+  .result-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div style="max-width:760px;margin:0 auto">
+
+  <div class="sim-header">
+    <h1>💻 Simulado — Programação Web Front-End</h1>
+    <p>2º Ano Ensino Médio &nbsp;·&nbsp; 30 questões &nbsp;·&nbsp; 5 alternativas &nbsp;·&nbsp; apenas 1 correta</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card"><div class="val" id="s-resp">0</div><div class="lbl">Respondidas</div></div>
+    <div class="stat-card"><div class="val" id="s-falt">30</div><div class="lbl">Faltam</div></div>
+    <div class="stat-card"><div class="val" id="s-cert">—</div><div class="lbl">Certas</div></div>
+    <div class="stat-card"><div class="val" id="s-err">—</div><div class="lbl">Erradas</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar-bg"><div class="progress-fill" id="prog"></div></div>
+    <div class="progress-label" id="prog-lbl">Responda todas as questões para liberar o gabarito</div>
+  </div>
+
+  <div id="qcontainer"></div>
+
+  <div class="actions">
+    <button class="btn-reveal locked" id="btn-reveal" onclick="tentarRevelar()">
+      🔒 Ver respostas
+    </button>
+    <button class="btn-secondary" onclick="resetar()">↺ Reiniciar</button>
+    <span class="lock-hint" id="lock-hint">⚠ Responda todas as 30 questões primeiro</span>
+  </div>
+
+  <div class="result-panel" id="result-panel">
+    <h2>Resultado Final</h2>
+    <div class="score-big" id="r-num">0</div>
+    <div class="score-sub" id="r-sub">de 30 corretas</div>
+    <div class="score-msg" id="r-msg"></div>
+    <div class="sep"></div>
+    <div class="result-grid">
+      <div class="r-badge"><div class="rv" id="r-env">—</div><div class="rl">🌍 Ambiente (6 q.)</div></div>
+      <div class="r-badge"><div class="rv" id="r-html">—</div><div class="rl">💻 HTML (12 q.)</div></div>
+      <div class="r-badge"><div class="rv" id="r-css">—</div><div class="rl">🎨 CSS (8 q.)</div></div>
+      <div class="r-badge"><div class="rv" id="r-git">—</div><div class="rl">📦 Git (4 q.)</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const Q=[
+  {s:'env',q:'1. Qual é a função principal do VS Code no desenvolvimento web?',opts:['A) Hospedar sites na internet','B) Executar código JavaScript no servidor','C) Editor de código onde você escreve e organiza os arquivos do projeto','D) Gerenciar versões de banco de dados','E) Compilar HTML em código nativo'],c:2,exp:'O VS Code é um editor de código — destaca erros, completa palavras e organiza arquivos. Não hospeda sites nem executa código no servidor.'},
+  {s:'env',q:'2. Para verificar se o Node.js foi instalado corretamente, qual comando deve ser digitado no terminal?',opts:['A) node install','B) npm start','C) node --version','D) install node --check','E) git --version'],c:2,exp:'"node --version" retorna a versão instalada. "git --version" verifica o Git — nunca os confunda!'},
+  {s:'env',q:'3. Qual extensão do VS Code atualiza automaticamente o navegador ao salvar o arquivo?',opts:['A) Prettier','B) GitLens','C) Auto Rename Tag','D) Live Server','E) indent-rainbow'],c:3,exp:'Live Server (Ritwick Dey) abre a página no navegador e recarrega automaticamente a cada Ctrl+S.'},
+  {s:'env',q:'4. O que acontece ao digitar "!" + Tab em um arquivo .html no VS Code?',opts:['A) Abre o terminal integrado','B) Cria uma pasta imagens/','C) O VS Code preenche toda a estrutura base do HTML automaticamente','D) Salva o arquivo','E) Instala extensões'],c:2,exp:'"!" + Tab é um snippet Emmet que gera automaticamente <!DOCTYPE html>, <html>, <head>, <body> e tags essenciais.'},
+  {s:'env',q:'5. Qual atalho abre o terminal integrado dentro do VS Code?',opts:['A) Ctrl + T','B) Ctrl + B','C) Alt + F4','D) Ctrl + ` (acento grave — tecla abaixo do Esc)','E) Ctrl + Shift + T'],c:3,exp:'Ctrl + ` (a tecla abaixo do Esc) abre o terminal integrado. Ctrl + T geralmente abre nova aba no navegador.'},
+  {s:'env',q:'6. O que faz o comando "code ." no terminal?',opts:['A) Cria um novo arquivo chamado code','B) Exibe o código-fonte da pasta','C) Abre a pasta atual no VS Code','D) Instala o VS Code','E) Executa todos os arquivos .js da pasta'],c:2,illus:'$ cd C:\\Documentos\\meu-projeto\n$ code .       ← abre esta pasta no VS Code',exp:'"code ." abre a pasta atual no VS Code. O ponto (.) representa o diretório atual no sistema operacional.'},
+  {s:'html',q:'7. Qual tag HTML cria o título principal e mais importante da página?',opts:['A) <title>','B) <head>','C) <h6>','D) <h1>','E) <header>'],c:3,exp:'<h1> é o maior nível de hierarquia — use apenas um por página. <title> define o nome na aba do navegador, invisível no corpo.'},
+  {s:'html',q:'8. Por que o código abaixo está ERRADO?\n\n<h1>Meu nome<h1>',opts:['A) Falta o atributo href','B) Tags h1 não existem no HTML5','C) A tag de fechamento está sem a barra: deveria ser </h1>','D) O texto deve ficar fora da tag','E) Falta o DOCTYPE'],c:2,illus:'Errado:  <h1>Meu nome<h1>\nCerto:   <h1>Meu nome</h1>',exp:'Toda tag que abre precisa fechar com barra. Sem a barra, o navegador interpreta como segunda abertura de tag.'},
+  {s:'html',q:'9. Qual tag cria um parágrafo de texto em HTML?',opts:['A) <texto>','B) <p>','C) <t>','D) <span>','E) <div>'],c:1,exp:'<p> é a tag de parágrafo. <span> e <div> são containers sem semântica de parágrafo. <texto> não existe no HTML.'},
+  {s:'html',q:'10. Para criar uma lista não ordenada (marcadores •), quais tags devemos usar?',opts:['A) <ol> e <item>','B) <list> e <li>','C) <ul> e <li>','D) <menu> e <option>','E) <nav> e <a>'],c:2,illus:'<ul>\n  <li>Futebol</li>\n  <li>Música</li>\n  <li>Games</li>\n</ul>\nResultado: • Futebol  • Música  • Games',exp:'<ul> (unordered list) cria a lista e <li> cada item. <ol> cria listas ordenadas com números.'},
+  {s:'html',q:'11. Qual atributo da tag <a> define para onde o link vai direcionar o usuário?',opts:['A) src','B) link','C) url','D) href','E) to'],c:3,illus:'<a href="https://google.com">Clique aqui</a>',exp:'"href" (Hypertext REFerence) recebe o endereço de destino. "src" é usado em imagens e scripts.'},
+  {s:'html',q:'12. O que o atributo target="_blank" faz em uma tag <a>?',opts:['A) Abre o link na mesma aba','B) Desabilita o link','C) Abre o link em uma nova aba do navegador','D) Define a cor do link','E) Cria um link interno na página'],c:2,exp:'target="_blank" instrui o navegador a abrir o destino em nova aba, sem fechar a página atual.'},
+  {s:'html',q:'13. Onde deve ficar todo o conteúdo visível de uma página HTML?',opts:['A) Dentro da tag <head>','B) Dentro de <html> mas fora do body','C) Dentro da tag <title>','D) Dentro da tag <body>','E) Dentro da tag <meta>'],c:3,exp:'Tudo que aparece na tela vai dentro de <body>. O <head> contém informações ocultas: título, CSS externo e configurações.'},
+  {s:'html',q:'14. Qual a função de <!DOCTYPE html> no início do arquivo?',opts:['A) Define o título da página','B) Cria o cabeçalho visual','C) Diz ao navegador que o arquivo usa HTML5','D) Importa o arquivo CSS','E) Cria a estrutura do menu'],c:2,exp:'<!DOCTYPE html> instrui o navegador a usar HTML5. Sem ela, pode entrar em "quirks mode" e renderizar incorretamente.'},
+  {s:'html',q:'15. Qual tag insere uma quebra de linha sem iniciar um novo parágrafo?',opts:['A) <lb>','B) <newline>','C) <hr>','D) <break>','E) <br>'],c:4,illus:'linha 1<br>linha 2\nResultado:\nlinha 1\nlinha 2',exp:'<br> insere quebra de linha e não tem tag de fechamento. <hr> cria uma linha horizontal divisória.'},
+  {s:'html',q:'16. Para deixar um trecho de texto em negrito, qual tag deve ser usada?',opts:['A) <n>','B) <bold>','C) <strong> ou <b>','D) <em>','E) <i>'],c:2,exp:'<b> e <strong> deixam em negrito. <strong> tem significado semântico (ênfase importante). <em> e <i> deixam em itálico.'},
+  {s:'html',q:'17. Qual tag semântica deve ser usada para menus de navegação?',opts:['A) <menu>','B) <div class="menu">','C) <section>','D) <nav>','E) <ul>'],c:3,illus:'<nav class="navbar">\n  <ul class="nav-links">\n    <li><a href="#home">Home</a></li>\n  </ul>\n</nav>',exp:'<nav> é a tag semântica correta para navegação. Melhora acessibilidade e SEO da página.'},
+  {s:'html',q:'18. Qual tag identifica o conteúdo principal e único de uma página?',opts:['A) <section>','B) <article>','C) <div>','D) <main>','E) <content>'],c:3,exp:'<main> identifica o conteúdo principal da página e deve existir apenas uma vez por página.'},
+  {s:'css',q:'19. Dentro de qual estrutura o CSS interno deve ser escrito no HTML?',opts:['A) <css>','B) <body>','C) <head> dentro de <style>','D) <script>','E) <link>'],c:2,illus:'<head>\n  <style>\n    body { background: lightblue; }\n    h1   { color: darkblue; }\n  </style>\n</head>',exp:'CSS interno fica em <style>, que fica no <head>. O <link> conecta arquivos CSS externos.'},
+  {s:'css',q:'20. Qual propriedade CSS define a cor de fundo de um elemento?',opts:['A) color','B) font-color','C) bg-color','D) background','E) fill'],c:3,exp:'"background" (ou "background-color") define o fundo. "color" define a cor do texto. "fill" é para SVG.'},
+  {s:'css',q:'21. Para conectar um arquivo style.css externo ao HTML, qual tag usar no <head>?',opts:['A) <css href="style.css">','B) <import src="style.css">','C) <link rel="stylesheet" href="style.css">','D) <style src="style.css">','E) <script href="style.css">'],c:2,illus:'<link rel="stylesheet" href="style.css">',exp:'<link rel="stylesheet" href="style.css"> é a forma correta de conectar CSS externo ao HTML.'},
+  {s:'css',q:'22. Qual propriedade CSS define o tamanho da fonte em pixels?',opts:['A) text-size','B) font-weight','C) font-size','D) size','E) letter-spacing'],c:2,illus:'h1 {\n  font-size: 40px;\n  color: darkblue;\n}',exp:'"font-size" define o tamanho. "font-weight" a espessura (negrito). "letter-spacing" espaça letras.'},
+  {s:'css',q:'23. Qual valor da propriedade "display" organiza elementos filhos lado a lado de forma flexível?',opts:['A) block','B) inline','C) grid','D) flex','E) table'],c:3,illus:'.navbar {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n}',exp:'"display: flex" ativa o Flexbox — posiciona filhos lado a lado e permite alinhar e distribuir espaço.'},
+  {s:'css',q:'24. Qual propriedade CSS remove o sublinhado padrão dos links <a>?',opts:['A) link-style: none','B) text-decoration: none','C) underline: off','D) remove-underline: true','E) font-decoration: none'],c:1,exp:'"text-decoration: none" remove decorações de texto. Por padrão, links têm text-decoration: underline.'},
+  {s:'css',q:'25. O que faz a propriedade "border-radius: 8px" em CSS?',opts:['A) Adiciona borda de 8px de espessura','B) Arredonda as quinas do elemento com raio de 8px','C) Aumenta o padding interno em 8px','D) Define a espessura da sombra','E) Centraliza o elemento na página'],c:1,illus:'.btn {\n  background: #e94560;\n  border-radius: 5px;\n  padding: 12px 28px;\n}',exp:'"border-radius" arredonda as quinas. 50% transforma um quadrado em círculo.'},
+  {s:'css',q:'26. Qual propriedade cria animação suave ao mudar de estado (ex.: hover)?',opts:['A) animation','B) keyframes','C) transform','D) transition','E) effect'],c:3,illus:'.btn:hover {\n  background: #c73652;\n  transition: 0.3s;\n}',exp:'"transition" suaviza mudanças de estilo. "transition: 0.3s" faz mudanças ocorrerem em 0,3 segundos.'},
+  {s:'css',q:'27. A linha "html { scroll-behavior: smooth; }" serve para:',opts:['A) Aumentar a velocidade de carregamento','B) Remover a barra de rolagem','C) Fazer a rolagem entre seções ocorrer de forma suave','D) Centralizar o conteúdo','E) Definir o fundo da página'],c:2,exp:'"scroll-behavior: smooth" faz a rolagem entre âncoras acontecer suavemente em vez de pular abruptamente.'},
+  {s:'git',q:'28. Qual é a melhor analogia para descrever o Git?',opts:['A) Um editor de textos para código','B) Um navegador web especializado','C) Um histórico automático de versões do código','D) Um servidor para hospedar sites','E) Um sistema operacional para desenvolvedores'],c:2,exp:'O Git guarda cada alteração como um histórico automático. Se algo der errado, é possível voltar a uma versão anterior.'},
+  {s:'git',q:'29. Após instalar o Git, qual comando configura o nome de usuário globalmente?',opts:['A) git init user "Seu Nome"','B) git set name "Seu Nome"','C) git config --global user.name "Seu Nome"','D) git user --name "Seu Nome"','E) git setup name "Seu Nome"'],c:2,illus:'git config --global user.name "Seu Nome"\ngit config --global user.email "seu@email.com"\ngit config --global init.defaultBranch main',exp:'"git config --global user.name" define o nome nos commits. "--global" aplica para todos os projetos do computador.'},
+  {s:'git',q:'30. Qual comando verifica se o Git foi instalado e exibe sua versão?',opts:['A) git check','B) git status','C) git install','D) git --version','E) version git'],c:3,exp:'"git --version" mostra a versão instalada. "git status" verifica o estado de um repositório existente.'},
+];
+
+const SECTIONS=[
+  {key:'env', label:'🌍 Ambiente de desenvolvimento', cls:'s-env'},
+  {key:'html',label:'💻 HTML — Estrutura da página',  cls:'s-html'},
+  {key:'css', label:'🎨 CSS — Estilos e visual',      cls:'s-css'},
+  {key:'git', label:'📦 Git — Controle de versão',    cls:'s-git'},
+];
+
+let respostas={}, revealed=false;
+
+/* ─── Build ──────────────────────────────────────────────────── */
+function build(){
+  const c=document.getElementById('qcontainer');
+  let html='', num=1, prev='';
+  SECTIONS.forEach(sec=>{
+    Q.forEach((q,i)=>{
+      if(q.s!==sec.key) return;
+      if(q.s!==prev){
+        html+=`<div class="section-title"><span class="badge ${sec.cls}">${sec.label}</span></div>`;
+        prev=q.s;
+      }
+      const illusHtml=q.illus?`<div class="illus">${esc(q.illus)}</div>`:'';
+      const opts=q.opts.map((o,j)=>`
+        <button class="opt" id="opt-${i}-${j}" onclick="pick(${i},${j})">
+          <div class="opt-letter">${String.fromCharCode(65+j)}</div>
+          <div class="opt-text">${esc(o)}</div>
+        </button>`).join('');
+      html+=`
+        <div class="question-card" id="qcard-${i}">
+          <div class="q-header">
+            <div class="q-num" id="qnum-${i}">${num++}</div>
+            <div class="q-text">${esc(q.q)}</div>
+          </div>
+          ${illusHtml}
+          <div class="options">${opts}</div>
+          <div class="comment-area">
+            <label>✏ Anotação pessoal:</label>
+            <textarea id="note-${i}" placeholder="Escreva sua dúvida ou raciocínio sobre esta questão..."></textarea>
+          </div>
+          <div class="feedback" id="fb-${i}"></div>
+        </div>`;
+    });
+  });
+  c.innerHTML=html;
+}
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')}
+
+/* ─── Selecionar alternativa ─────────────────────────────────── */
+function pick(qi,oi){
+  if(revealed) return;
+  respostas[qi]=oi;
+  Q[qi].opts.forEach((_,j)=>{
+    document.getElementById(`opt-${qi}-${j}`).className='opt'+(j===oi?' selected':'');
+  });
+  document.getElementById(`qcard-${qi}`).className='question-card answered';
+  updateStats();
+  checkUnlock();
+}
+
+/* ─── Stats ──────────────────────────────────────────────────── */
+function updateStats(showScores=false){
+  const total=Object.keys(respostas).length;
+  document.getElementById('s-resp').textContent=total;
+  document.getElementById('s-falt').textContent=30-total;
+  const pct=Math.round(total/30*100);
+  document.getElementById('prog').style.width=pct+'%';
+  if(showScores){
+    const certas=Q.filter((_,i)=>respostas[i]===Q[i].c).length;
+    document.getElementById('s-cert').textContent=certas;
+    document.getElementById('s-err').textContent=Object.keys(respostas).length-certas;
+    document.getElementById('prog-lbl').textContent=`${certas} de 30 corretas`;
+  } else {
+    document.getElementById('prog-lbl').textContent=
+      total===30?'Todas respondidas! Clique em "Ver respostas" para o gabarito.':
+      `${total} de 30 respondidas — responda todas para liberar o gabarito`;
+  }
+}
+
+/* ─── Liberar botão quando todas respondidas ─────────────────── */
+function checkUnlock(){
+  const total=Object.keys(respostas).length;
+  const btn=document.getElementById('btn-reveal');
+  const hint=document.getElementById('lock-hint');
+  if(total===30){
+    btn.className='btn-reveal unlocked';
+    btn.textContent='✅ Ver respostas';
+    hint.className='lock-hint hidden';
+  } else {
+    btn.className='btn-reveal locked';
+    btn.textContent='🔒 Ver respostas';
+    hint.className='lock-hint';
+  }
+}
+
+/* ─── Tentar revelar ─────────────────────────────────────────── */
+function tentarRevelar(){
+  const total=Object.keys(respostas).length;
+  if(total<30){
+    // Sacudir o hint
+    const hint=document.getElementById('lock-hint');
+    hint.style.animation='none';
+    hint.offsetHeight; // reflow
+    hint.style.animation='shake .4s ease';
+    // Rolar até a primeira não respondida
+    const first=Q.findIndex((_,i)=>respostas[i]===undefined);
+    if(first>=0) document.getElementById(`qcard-${first}`).scrollIntoView({behavior:'smooth',block:'center'});
+    return;
+  }
+  revelarGabarito();
+}
+
+/* ─── Revelar gabarito ───────────────────────────────────────── */
+function revelarGabarito(){
+  revealed=true;
+  document.getElementById('btn-reveal').style.display='none';
+  document.getElementById('lock-hint').style.display='none';
+
+  Q.forEach((q,i)=>{
+    const certo=q.c;
+    const escolha=respostas[i];
+    const acertou=escolha===certo;
+    // Alternativas
+    q.opts.forEach((_,j)=>{
+      const el=document.getElementById(`opt-${i}-${j}`);
+      el.disabled=true;
+      el.className='opt'+(j===certo?' reveal-correct':(j===escolha&&!acertou?' reveal-wrong':''));
+    });
+    // Card
+    document.getElementById(`qcard-${i}`).className=
+      'question-card revealed '+(acertou?'correct-chosen':'wrong-chosen');
+    // Feedback
+    const fb=document.getElementById(`fb-${i}`);
+    fb.className='feedback show '+(acertou?'ok':'err');
+    fb.innerHTML=(acertou
+      ?'✔ <strong>Correto!</strong> '
+      :'✘ <strong>Incorreto.</strong> Alternativa correta: <strong>'+String.fromCharCode(65+certo)+'</strong>. ')
+      +esc(q.exp);
+  });
+
+  updateStats(true);
+  mostrarResultado();
+}
+
+/* ─── Resultado final ────────────────────────────────────────── */
+function mostrarResultado(){
+  const certas=Q.filter((_,i)=>respostas[i]===Q[i].c).length;
+  document.getElementById('r-num').textContent=certas;
+  document.getElementById('r-sub').textContent='de 30 questões corretas';
+  const pct=Math.round(certas/30*100);
+  const msgs=['Continue estudando — releia o material e tente de novo! 💪',
+    'Razoável! Revise os pontos que errou. 📖','Bom resultado! Você está no caminho certo. 👍',
+    'Muito bom! Domínio sólido do conteúdo. 🎯','Excelente! Resultado impressionante! 🏆'];
+  document.getElementById('r-msg').textContent=msgs[Math.min(4,Math.floor(pct/20))];
+  ['env','html','css','git'].forEach(s=>{
+    const qs=Q.map((q,i)=>({q,i})).filter(({q})=>q.s===s);
+    const ok=qs.filter(({i})=>respostas[i]===Q[i].c).length;
+    document.getElementById('r-'+s).textContent=`${ok}/${qs.length}`;
+  });
+  const panel=document.getElementById('result-panel');
+  panel.style.display='block';
+  setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}),200);
+}
+
+/* ─── Resetar ────────────────────────────────────────────────── */
+function resetar(){
+  respostas={};revealed=false;
+  build();updateStats();checkUnlock();
+  document.getElementById('result-panel').style.display='none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ─── Animação shake ─────────────────────────────────────────── */
+const style=document.createElement('style');
+style.textContent=`@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}`;
+document.head.appendChild(style);
+
+build();
+</script>
+</body>
+</html>
